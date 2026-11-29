@@ -1,0 +1,44 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Météo Solaire",
+        "description": "Les prévisions utilisent la localisation de ton domicile dans Home Assistant. Les coordonnées sont envoyées à Open-Meteo. La puissance à 0 Wc désactive le solaire.",
+        "data": {
+          "power_w": "Puissance totale des panneaux",
+          "tilt": "Inclinaison depuis l’horizontale",
+          "azimuth": "Azimut depuis le nord",
+          "losses": "Pertes globales estimées",
+          "inverter_w": "Puissance AC maximale de l’onduleur"
+        },
+        "data_description": {
+          "azimuth": "0° nord, 90° est, 180° sud, 270° ouest.",
+          "losses": "Inclut notamment les pertes de conversion, de câblage et d’encrassement. La température des panneaux est calculée à part.",
+          "inverter_w": "Laisse 0 W si la limite AC est inconnue."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Météo Solaire est déjà configurée pour ce domicile."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Réglages des panneaux",
+        "description": "La puissance à 0 Wc désactive le solaire.",
+        "data": {
+          "power_w": "Puissance totale des panneaux",
+          "tilt": "Inclinaison depuis l’horizontale",
+          "azimuth": "Azimut depuis le nord",
+          "losses": "Pertes globales estimées",
+          "inverter_w": "Puissance AC maximale de l’onduleur"
+        },
+        "data_description": {
+          "azimuth": "0° nord, 90° est, 180° sud, 270° ouest.",
+          "inverter_w": "Laisse 0 W si la limite AC est inconnue."
+        }
+      }
+    }
+  }
+}

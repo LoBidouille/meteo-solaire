@@ -1,0 +1,3 @@
+previsions_solaires:
+  name: Prévisions de production solaire
+  description: Renvoie les estimations en kWh pour chaque heure et chaque jour de la semaine.

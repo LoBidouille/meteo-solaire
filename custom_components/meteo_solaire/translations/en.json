@@ -1,0 +1,44 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Météo Solaire",
+        "description": "Forecasts use the home location set in Home Assistant. Coordinates are sent to Open-Meteo. Set the array capacity to 0 Wp to disable solar forecasts.",
+        "data": {
+          "power_w": "Array peak capacity",
+          "tilt": "Tilt from horizontal",
+          "azimuth": "Compass azimuth from north",
+          "losses": "Estimated system losses",
+          "inverter_w": "Inverter AC power limit"
+        },
+        "data_description": {
+          "azimuth": "0° north, 90° east, 180° south, 270° west.",
+          "losses": "Includes conversion, wiring and soiling. Module temperature is calculated separately.",
+          "inverter_w": "Leave at 0 W if the AC power limit is unknown."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Météo Solaire is already configured for this home."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Solar array settings",
+        "description": "Set the array capacity to 0 Wp to disable solar forecasts.",
+        "data": {
+          "power_w": "Array peak capacity",
+          "tilt": "Tilt from horizontal",
+          "azimuth": "Compass azimuth from north",
+          "losses": "Estimated system losses",
+          "inverter_w": "Inverter AC power limit"
+        },
+        "data_description": {
+          "azimuth": "0° north, 90° east, 180° south, 270° west.",
+          "inverter_w": "Leave at 0 W if the AC power limit is unknown."
+        }
+      }
+    }
+  }
+}

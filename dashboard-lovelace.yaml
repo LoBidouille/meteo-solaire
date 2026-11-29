@@ -1,0 +1,9 @@
+title: Météo solaire
+views:
+  - title: Météo solaire
+    path: meteo-solaire
+    icon: mdi:solar-power-variant-outline
+    type: panel
+    cards:
+      - type: custom:meteo-solaire-card
+        theme: dark

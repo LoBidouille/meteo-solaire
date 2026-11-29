@@ -1,0 +1,13 @@
+{
+  "domain": "meteo_solaire",
+  "name": "Météo Solaire",
+  "codeowners": ["@LoBidouille"],
+  "config_flow": true,
+  "dependencies": ["http"],
+  "documentation": "https://github.com/LoBidouille/meteo-solaire",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "requirements": [],
+  "issue_tracker": "https://github.com/LoBidouille/meteo-solaire/issues",
+  "version": "0.2.0"
+}

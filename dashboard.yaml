@@ -1,0 +1,82 @@
+title: Météo Solaire
+views:
+  - title: Météo Solaire
+    path: meteo-solaire
+    icon: mdi:weather-partly-cloudy
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - type: weather-forecast
+            entity: weather.meteo_solaire
+            name: À la maison
+            forecast_type: daily
+            show_current: true
+            show_forecast: true
+            grid_options:
+              columns: full
+          - type: tile
+            entity: sensor.meteo_solaire_production_aujourdhui
+            name: Solaire aujourd’hui
+          - type: tile
+            entity: sensor.meteo_solaire_production_demain
+            name: Solaire demain
+          - type: tile
+            entity: sensor.meteo_solaire_semaine
+            name: Solaire sur 7 jours
+          - type: tile
+            entity: sensor.meteo_solaire_ensoleillement_aujourdhui
+            name: Soleil aujourd’hui
+          - type: markdown
+            grid_options:
+              columns: full
+            entity_id:
+              - sensor.meteo_solaire_prochaines_precipitations
+            content: >-
+              {% set entity = 'sensor.meteo_solaire_prochaines_precipitations' %}
+              {% if has_value(entity) %}
+                Précipitations prévues dès **{{ as_local(as_datetime(states(entity))).strftime('%H:%M') }}**.
+              {% elif not is_state(entity, 'unavailable') and state_attr(entity, 'prevision_disponible') %}
+                Pas de précipitations prévues dans les **six prochaines heures**.
+              {% else %}
+                Prévision de précipitations temporairement indisponible.
+              {% endif %}
+          - type: weather-forecast
+            entity: weather.meteo_solaire
+            name: Heure par heure
+            forecast_type: hourly
+            show_current: false
+            show_forecast: true
+            grid_options:
+              columns: full
+      - type: grid
+        cards:
+          - type: markdown
+            title: Les sept prochains jours
+            grid_options:
+              columns: full
+            entity_id:
+              - sensor.meteo_solaire_semaine
+            content: |
+              {% macro number(value, digits=1) -%}
+                {{ '—' if value is none else (value | round(digits) | string | replace('.', ',')) }}
+              {%- endmacro %}
+              {% set entity = 'sensor.meteo_solaire_semaine' %}
+              {% set days = state_attr(entity, 'jours') %}
+              {% if days and not is_state(entity, 'unavailable') %}
+              | Jour | Mini / maxi °C | Précip. mm / % max. | Vent / rafales km/h | Soleil h | Solaire kWh |
+              | :-- | --: | --: | --: | --: | --: |
+              {% for day in days -%}
+              | {{ day.date[8:10] }}/{{ day.date[5:7] }} | {{ number(day.temperature_min_c) }} / {{ number(day.temperature_max_c) }} | {{ number(day.precipitations_mm) }} / {{ number(day.probabilite_max_pct, 0) }} | {{ number(day.vent_max_kmh, 0) }} / {{ number(day.rafales_max_kmh, 0) }} | {{ number(day.ensoleillement_h) }} | **{{ number(day.production_kwh) }}** |
+              {% endfor %}
+
+              Le cumul de précipitations vient du scénario principal. Le pourcentage est le risque horaire maximal calculé par un ensemble de modèles.
+              {% else %}
+              Prévisions temporairement indisponibles.
+              {% endif %}
+          - type: tile
+            entity: sensor.meteo_solaire_mise_a_jour
+            name: Dernière actualisation
+            grid_options:
+              columns: full
