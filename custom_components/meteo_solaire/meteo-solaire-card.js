@@ -97,6 +97,12 @@
     .weather-low { color:var(--muted); font-weight:400; }
     .weather-rain { color:var(--muted); font-size:12px; white-space:nowrap; }
     .weather-rain.wet { color:var(--sky); }
+    .weather-wind { display:flex; justify-content:center; gap:4px; width:100%; margin-top:2px;
+      padding-top:5px; border-top:1px solid var(--edge); color:var(--muted); font-size:12px;
+      font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .weather-wind strong { color:var(--ink); font-weight:650; }
+    .weather-wind-key { display:flex; align-items:center; gap:6px; margin-top:9px; }
+    .weather-wind-key ha-icon { color:var(--sky); --mdc-icon-size:15px; }
     .detail { border-top:1px solid var(--edge); padding-block:15px 17px; }
     .detail-head h3::first-letter { text-transform:uppercase; }
     .metrics { display:grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap:12px; margin-top:12px; }
@@ -123,8 +129,7 @@
       .metric:nth-child(odd) { border-left:0; padding-left:0; }
     }
     @container (max-width:460px) {
-      .weather-days { gap:2px; }
-      .weather-temperatures { flex-direction:column; align-items:center; gap:0; line-height:1.2; }
+      .weather-days { grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px 2px; }
       .weather-rain { font-size:11px; }
     }
     @container (max-width:360px) {
@@ -139,10 +144,6 @@
       .plot { padding-left:20px; }
       .plot-lines { left:20px; }
       .day-label,.day-energy,.axis { font-size:11px; }
-    }
-    @container (max-width:342px) {
-      .weather-days { grid-template-columns:repeat(4,minmax(0,1fr)); row-gap:4px; }
-      .weather-temperatures { flex-direction:row; gap:5px; }
     }
   `;
 
@@ -243,17 +244,23 @@
         const minimum = degrees(day.temperature_min_c);
         const maximum = degrees(day.temperature_max_c);
         const rain = measure(day.precipitations_mm, 'mm');
-        const spoken = `${longDay.format(date)}, ${condition}, maximum ${maximum}, minimum ${minimum}, précipitations ${rain}`;
+        const [wind, gusts] = [day.vent_max_kmh, day.rafales_max_kmh].map(value => {
+          const speed = numeric(value);
+          return speed === null ? null : Math.round(speed);
+        });
+        const spoken = `${longDay.format(date)}, ${condition}, maximum ${maximum}, minimum ${minimum}, précipitations ${rain}, vent max. ${measure(wind, 'km/h')}, rafales ${measure(gusts, 'km/h')}`;
         return `<button class="weather-day" type="button" data-series="weather" data-date="${day.date}" aria-controls="forecast-detail" aria-pressed="false" aria-label="${escape(spoken)}">
           <span class="day-label" aria-hidden="true">${dayLabel(date, index)}</span>
           ${icon(weatherIcon)}
           <span class="weather-temperatures" aria-hidden="true">${maximum}<span class="weather-low">${minimum}</span></span>
           <span class="weather-rain${numeric(day.precipitations_mm) > 0 ? ' wet' : ''}" aria-hidden="true">${rain}</span>
+          <span class="weather-wind" aria-hidden="true">${format(wind)} / <strong>${format(gusts)}</strong></span>
         </button>`;
       }).join('');
       return `<section class="weather-week" aria-label="Météo sur 7 jours">
-        <div class="chart-head"><h3>Météo sur 7 jours</h3><span class="small">Max. / min.</span></div>
+        <div class="chart-head"><h3>Météo sur 7 jours</h3><span class="small">Temp. max. / min.</span></div>
         <div class="weather-days" style="--count:${days.length}">${buttons}</div>
+        <p class="weather-wind-key small">${icon('weather-windy')}Vent max. / rafales (km/h)</p>
       </section>`;
     }
 
