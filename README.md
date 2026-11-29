@@ -1,5 +1,7 @@
 # Météo Solaire pour Home Assistant
 
+<img src="custom_components/meteo_solaire/brand/icon.png" alt="Logo Météo Solaire" width="104" align="right">
+
 Météo Solaire fournit les conditions actuelles, 168 créneaux horaires et sept journées locales de prévisions. Elle affiche la température, le vent, les rafales, les précipitations, l’ensoleillement et l’énergie photovoltaïque estimée pour un champ de panneaux fixe. Le total sur sept jours comprend aujourd’hui et les six jours suivants.
 
 L’intégration lit la latitude, la longitude et le fuseau horaire du domicile dans Home Assistant. Pour activer le solaire, saisis la puissance des panneaux en Wc, leur inclinaison et leur azimut mesuré depuis le nord.
@@ -19,7 +21,7 @@ L’intégration utilise l’API publique d’Open-Meteo pour un usage personnel
 
 ### Carte Lovelace interactive
 
-La carte affiche la production prévue en kWh et permet de sélectionner une journée du graphique pour voir le détail météo. Elle s’appuie sur les entités déjà créées par l’intégration.
+La carte affiche la production prévue en kWh et permet de sélectionner une journée du graphique pour voir le détail météo. Elle s’appuie sur les entités déjà créées par l’intégration. Le logo s’affiche aussi dans la liste des intégrations avec Home Assistant 2026.3 ou plus récent. [Images d’intégration](https://contributors.home-assistant.io/core/integrations/brands/)
 
 1. Une fois l’intégration ajoutée, ouvre **Paramètres → Tableaux de bord → Ressources** et ajoute `/meteo_solaire/meteo-solaire-card.js` comme **Module JavaScript**. Active le mode avancé de ton profil si le menu Ressources est masqué.
 2. Dans ton tableau de bord, choisis **Ajouter une carte → Manuel** puis colle cette configuration. Pour une vue dédiée pleine largeur, utilise [dashboard-lovelace.yaml](dashboard-lovelace.yaml) dans l’éditeur de configuration brute de ton tableau de bord.

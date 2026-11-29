@@ -44,9 +44,7 @@
     .head { display:flex; align-items:center; justify-content:space-between; gap:16px;
       padding-block:20px; border-bottom:1px solid var(--edge); }
     .brand,.current,.condition,.alert { display:flex; align-items:center; gap:11px; }
-    .brand-mark { display:grid; place-items:center; flex:none; width:42px; height:42px; border-radius:12px;
-      color:var(--solar); background:color-mix(in srgb,var(--solar) 13%,var(--paper)); }
-    .brand-mark ha-icon { --mdc-icon-size:23px; }
+    .brand-mark { display:block; flex:none; width:48px; height:48px; object-fit:contain; }
     h2 { font-size:22px; line-height:1.15; font-weight:680; letter-spacing:-.025em; overflow-wrap:anywhere; }
     h3 { font-size:17px; line-height:1.25; font-weight:670; letter-spacing:-.015em; }
     .place,.condition-label,.small,dt,.axis,.day-label,.foot { font-size:12px; color:var(--muted); }
@@ -113,7 +111,7 @@
       .head,.board,.detail,.foot { padding-inline:12px; }
       .head { gap:8px; }
       .brand,.current { gap:7px; }
-      .brand-mark { width:32px; height:32px; }
+      .brand-mark { width:36px; height:36px; }
       h2 { font-size:19px; }
       .temperature { font-size:20px; }
       .current ha-icon { --mdc-icon-size:24px; }
@@ -243,7 +241,7 @@
       this.days = Array.isArray(forecast?.attributes.jours) ? forecast.attributes.jours.filter(day => validDay(day?.date)).slice(0, 7) : [];
       const [condition, weatherIcon] = Object.hasOwn(WEATHER, weather?.state) ? WEATHER[weather.state] : ['Météo indisponible', 'weather-cloudy'];
       const temp = weather?.attributes.temperature;
-      const header = `<header class="head"><div class="brand"><span class="brand-mark">${icon('solar-power-variant-outline')}</span><div>
+      const header = `<header class="head"><div class="brand"><img class="brand-mark" src="/meteo_solaire/icon.png" alt="" width="48" height="48"><div>
         <h2>${escape(config.title)}</h2>${config.location ? `<p class="place">${escape(config.location)}</p>` : ''}</div></div>
         <div class="current" aria-label="Conditions actuelles">${icon(weatherIcon)}<div class="condition"><span class="temperature">${numeric(temp) === null ? '—' : `${format(temp)}${escape(weather.attributes.temperature_unit || '°C')}`}</span><span class="condition-label">${condition}</span></div></div></header>`;
       if (!this.days.length) {

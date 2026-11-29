@@ -13,16 +13,17 @@ from .coordinator import DOMAIN, ForecastCoordinator, MeteoSolaireConfigEntry
 
 PLATFORMS = [Platform.WEATHER, Platform.SENSOR]
 CARD_URL = "/meteo_solaire/meteo-solaire-card.js"
+ICON_URL = "/meteo_solaire/icon.png"
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Register the bundled Lovelace card and the solar forecast action."""
+    """Register the Lovelace assets and the solar forecast action."""
 
+    directory = Path(__file__).parent
     await hass.http.async_register_static_paths(
         [
-            StaticPathConfig(
-                CARD_URL, str(Path(__file__).with_name("meteo-solaire-card.js")), False
-            )
+            StaticPathConfig(CARD_URL, str(directory / "meteo-solaire-card.js"), False),
+            StaticPathConfig(ICON_URL, str(directory / "brand" / "icon.png"), False),
         ]
     )
 
