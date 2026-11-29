@@ -40,7 +40,7 @@
       --solar:#7f4d0d; --bar:#d49a4e; --sky:#215a84; --wash:#eef4f9; --selected:#f4ebdc; }
     h2,h3,p,dl,dd { margin:0; }
     ha-icon { display:inline-flex; flex:none; --mdc-icon-size:18px; }
-    .head,.board,.detail,.foot { padding-inline:28px; }
+    .head,.board,.weather-week,.detail,.foot { padding-inline:28px; }
     .head { display:flex; align-items:center; justify-content:space-between; gap:16px;
       padding-block:20px; border-bottom:1px solid var(--edge); }
     .brand,.current,.condition,.alert { display:flex; align-items:center; gap:11px; }
@@ -74,14 +74,29 @@
       padding:0 2px; min-width:0; position:relative; appearance:none; cursor:pointer;
       color:var(--ink); background:none; border:0; border-radius:8px; font:inherit; }
     .day[aria-pressed=true] { background:var(--selected); }
-    .day:hover { background:var(--wash); }
-    .day:focus-visible { outline:2px solid var(--sky); outline-offset:1px; z-index:1; }
+    .day:hover,.weather-day:hover { background:var(--wash); }
+    .day:focus-visible,.weather-day:focus-visible { outline:2px solid var(--sky); outline-offset:1px; z-index:1; }
     .day-energy { align-self:center; font-size:12px; font-weight:650; font-variant-numeric:tabular-nums; }
     .day-label { align-self:center; text-transform:capitalize; white-space:nowrap; }
     .bar { width: clamp(12px,54%,31px); align-self:end; height:var(--height,0%); min-height:0;
       border-radius:4px 4px 0 0; background:var(--bar); }
     .day[aria-pressed=true] .bar { background:var(--solar); }
     .day[aria-pressed=true] .day-energy,.day[aria-pressed=true] .day-label { color:var(--solar); }
+    .weather-week { padding-block:17px 20px; }
+    .board + .weather-week { border-top:1px solid var(--edge); }
+    .weather-days { display:grid; grid-template-columns:repeat(var(--count,7),minmax(0,1fr)); gap:4px; margin-top:10px; }
+    .weather-day { display:grid; justify-items:center; gap:4px; min-width:0; min-height:96px;
+      padding:8px 3px; appearance:none; border:1px solid transparent; border-radius:8px;
+      background:none; color:var(--ink); font:inherit; cursor:pointer; }
+    .weather-day[aria-pressed=true] { background:var(--wash); border-color:color-mix(in srgb,var(--sky) 38%,var(--edge)); }
+    .weather-day[aria-pressed=true] .day-label { color:var(--sky); font-weight:650; }
+    .weather-day ha-icon { color:var(--sky); --mdc-icon-size:24px; }
+    .weather-day ha-icon[icon="mdi:weather-sunny"],.weather-day ha-icon[icon="mdi:weather-partly-cloudy"] { color:var(--solar); }
+    .weather-temperatures { display:flex; align-items:baseline; gap:5px; white-space:nowrap;
+      font-variant-numeric:tabular-nums; font-weight:650; }
+    .weather-low { color:var(--muted); font-weight:400; }
+    .weather-rain { color:var(--muted); font-size:12px; white-space:nowrap; }
+    .weather-rain.wet { color:var(--sky); }
     .detail { border-top:1px solid var(--edge); padding-block:15px 17px; }
     .detail-head h3::first-letter { text-transform:uppercase; }
     .metrics { display:grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap:12px; margin-top:12px; }
@@ -98,7 +113,7 @@
     .placeholder { padding:32px 28px 36px; color:var(--muted); }
     .placeholder strong { display:block; color:var(--ink); margin-bottom:5px; }
     @container (max-width:610px) {
-      .head,.board,.detail,.foot { padding-inline:16px; }
+      .head,.board,.weather-week,.detail,.foot { padding-inline:16px; }
       .head { padding-block:15px; }
       .board { grid-template-columns:minmax(0,1fr); gap:18px; padding-block:16px; }
       .hero { padding:0; display:grid; grid-template-columns:1fr auto; align-items:center; gap:3px 12px; }
@@ -107,8 +122,13 @@
       .metrics { grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:12px; }
       .metric:nth-child(odd) { border-left:0; padding-left:0; }
     }
+    @container (max-width:460px) {
+      .weather-days { gap:2px; }
+      .weather-temperatures { flex-direction:column; align-items:center; gap:0; line-height:1.2; }
+      .weather-rain { font-size:11px; }
+    }
     @container (max-width:360px) {
-      .head,.board,.detail,.foot { padding-inline:12px; }
+      .head,.board,.weather-week,.detail,.foot { padding-inline:12px; }
       .head { gap:8px; }
       .brand,.current { gap:7px; }
       .brand-mark { width:36px; height:36px; }
@@ -119,6 +139,10 @@
       .plot { padding-left:20px; }
       .plot-lines { left:20px; }
       .day-label,.day-energy,.axis { font-size:11px; }
+    }
+    @container (max-width:342px) {
+      .weather-days { grid-template-columns:repeat(4,minmax(0,1fr)); row-gap:4px; }
+      .weather-temperatures { flex-direction:row; gap:5px; }
     }
   `;
 
@@ -134,7 +158,10 @@
   }
   const format = value => numeric(value) === null ? '—' : number.format(value);
   const measure = (value, unit) => numeric(value) === null ? '—' : `${format(value)} ${unit}`;
+  const degrees = value => numeric(value) === null ? '—' : `${format(value)}°`;
   const icon = name => `<ha-icon icon="mdi:${name}" aria-hidden="true"></ha-icon>`;
+  const conditionFor = key => Object.hasOwn(WEATHER, key) ? WEATHER[key] : ['Météo indisponible', 'help-circle-outline'];
+  const dayLabel = (date, index) => index === 0 ? 'Auj.' : weekdays[date.getUTCDay()];
   const validDay = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value));
   const availableState = state => state?.state !== 'unavailable' ? state : undefined;
 
@@ -171,7 +198,7 @@
       this.render();
     }
 
-    getCardSize() { return 9; }
+    getCardSize() { return 12; }
     getGridOptions() { return { columns: 'full', min_columns: 6, rows: 'auto' }; }
 
     time(value, weekday = false) {
@@ -198,9 +225,9 @@
       const bars = days.map((day, index) => {
         const date = new Date(day.date);
         const energy = numeric(day.production_kwh);
-        const label = index === 0 ? 'Auj.' : weekdays[date.getUTCDay()];
+        const label = dayLabel(date, index);
         const spoken = `${longDay.format(date)}, ${energy === null ? 'production indisponible' : measure(energy, 'kWh')}`;
-        return `<button class="day" type="button" data-date="${day.date}" aria-controls="forecast-detail" aria-pressed="false" aria-label="${spoken}">
+        return `<button class="day" type="button" data-series="solar" data-date="${day.date}" aria-controls="forecast-detail" aria-pressed="false" aria-label="${spoken}">
           <span class="day-energy" aria-hidden="true">${format(energy)}</span>
           <span class="bar" aria-hidden="true" style="--height:${100 * Math.max(0, energy ?? 0) / ceiling}%"></span>
           <span class="day-label" aria-hidden="true">${label}</span></button>`;
@@ -209,16 +236,39 @@
       return `<div class="plot">${guides}<div class="days" style="--count:${days.length}" role="group" aria-label="Production par jour en kilowattheures">${bars}</div></div>`;
     }
 
+    weatherWeek(days) {
+      const buttons = days.map((day, index) => {
+        const date = new Date(day.date);
+        const [condition, weatherIcon] = conditionFor(day.condition);
+        const minimum = degrees(day.temperature_min_c);
+        const maximum = degrees(day.temperature_max_c);
+        const rain = measure(day.precipitations_mm, 'mm');
+        const spoken = `${longDay.format(date)}, ${condition}, maximum ${maximum}, minimum ${minimum}, précipitations ${rain}`;
+        return `<button class="weather-day" type="button" data-series="weather" data-date="${day.date}" aria-controls="forecast-detail" aria-pressed="false" aria-label="${escape(spoken)}">
+          <span class="day-label" aria-hidden="true">${dayLabel(date, index)}</span>
+          ${icon(weatherIcon)}
+          <span class="weather-temperatures" aria-hidden="true">${maximum}<span class="weather-low">${minimum}</span></span>
+          <span class="weather-rain${numeric(day.precipitations_mm) > 0 ? ' wet' : ''}" aria-hidden="true">${rain}</span>
+        </button>`;
+      }).join('');
+      return `<section class="weather-week" aria-label="Météo sur 7 jours">
+        <div class="chart-head"><h3>Météo sur 7 jours</h3><span class="small">Max. / min.</span></div>
+        <div class="weather-days" style="--count:${days.length}">${buttons}</div>
+      </section>`;
+    }
+
     selectDay(date) {
       const day = this.days.find(item => item.date === date);
       const detail = this.content.querySelector('#forecast-detail');
       if (!day || !detail) return;
       this.selected = date;
-      for (const button of this.content.querySelectorAll('.day')) {
+      for (const button of this.content.querySelectorAll('button[data-date]')) {
         button.setAttribute('aria-pressed', String(button.dataset.date === date));
       }
-      const range = [day.temperature_min_c, day.temperature_max_c].map(value => numeric(value) === null ? '—' : `${format(value)}°`).join(' / ');
-      detail.innerHTML = `<div class="detail-head"><h3>${longDay.format(new Date(date))}</h3></div>
+      const range = [day.temperature_min_c, day.temperature_max_c].map(degrees).join(' / ');
+      const [condition] = conditionFor(day.condition);
+      const conditionLabel = Object.hasOwn(WEATHER, day.condition) ? `<span class="small">${condition}</span>` : '';
+      detail.innerHTML = `<div class="detail-head"><h3>${longDay.format(new Date(date))}</h3>${conditionLabel}</div>
         <dl class="metrics">
           ${metric('Températures', 'thermometer', range)}
           ${metric('Précipitations', 'weather-rainy', measure(day.precipitations_mm, 'mm'), numeric(day.probabilite_max_pct) === null ? '' : `Risque horaire max. ${format(day.probabilite_max_pct)} %`)}
@@ -237,9 +287,9 @@
       if (this.last && parts.every((piece, index) => this.last[index] === piece)) return;
       this.last = parts;
       this.card.classList.toggle('light', light);
-      const focusDate = this.shadowRoot.activeElement?.dataset.date;
+      const focus = this.shadowRoot.activeElement?.dataset;
       this.days = Array.isArray(forecast?.attributes.jours) ? forecast.attributes.jours.filter(day => validDay(day?.date)).slice(0, 7) : [];
-      const [condition, weatherIcon] = Object.hasOwn(WEATHER, weather?.state) ? WEATHER[weather.state] : ['Météo indisponible', 'weather-cloudy'];
+      const [condition, weatherIcon] = conditionFor(weather?.state);
       const temp = weather?.attributes.temperature;
       const header = `<header class="head"><div class="brand"><img class="brand-mark" src="/meteo_solaire/icon.png" alt="" width="48" height="48"><div>
         <h2>${escape(config.title)}</h2>${config.location ? `<p class="place">${escape(config.location)}</p>` : ''}</div></div>
@@ -250,18 +300,22 @@
         return;
       }
       const [today, tomorrow] = this.days;
-      this.content.innerHTML = `${header}<div class="board">
+      const hasSolar = this.days.some(day => numeric(day.production_kwh) !== null);
+      const solar = hasSolar ? `<div class="board">
         <section class="hero" aria-label="Production estimée aujourd’hui"><h3>Solaire prévu aujourd’hui</h3>
           <p class="hero-value">${format(today.production_kwh)} <small>kWh</small></p>
           <p class="hero-next">Demain <strong>${measure(tomorrow?.production_kwh, 'kWh')}</strong></p></section>
         <section aria-label="Prévisions solaires"><div class="chart-head"><h3>Production sur 7 jours</h3>
           <div class="total"><strong>${measure(forecast.state, 'kWh')}</strong></div></div>
-          ${this.chart(this.days)}</section></div>
+          ${this.chart(this.days)}</section></div>` : '';
+      this.content.innerHTML = `${header}${solar}${this.weatherWeek(this.days)}
         <section class="detail" id="forecast-detail" aria-live="polite"></section>
         <footer class="foot"><span class="alert">${icon('weather-rainy')}${escape(this.rainStatus(rain, radar))}</span>
           ${updated && this.time(updated.state) ? `<span>Calcul à ${this.time(updated.state)}</span>` : ''}</footer>`;
       this.selectDay(this.days.some(day => day.date === this.selected) ? this.selected : today.date);
-      if (focusDate && validDay(focusDate)) this.content.querySelector(`button[data-date="${focusDate}"]`)?.focus({ preventScroll: true });
+      if (validDay(focus?.date) && ['solar', 'weather'].includes(focus.series)) {
+        this.content.querySelector(`button[data-series="${focus.series}"][data-date="${focus.date}"]`)?.focus({ preventScroll: true });
+      }
     }
   }
 

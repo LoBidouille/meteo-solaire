@@ -140,6 +140,7 @@ class MeteoSolaireSensor(CoordinatorEntity[ForecastCoordinator], SensorEntity):
             "jours": [
                 {
                     "date": day.day.isoformat(),
+                    "condition": day.weather.get("condition"),
                     "temperature_min_c": day.weather.get("native_templow"),
                     "temperature_max_c": day.weather.get("native_temperature"),
                     "precipitations_mm": day.weather.get("native_precipitation"),

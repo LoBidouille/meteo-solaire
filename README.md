@@ -21,7 +21,7 @@ L’intégration utilise l’API publique d’Open-Meteo pour un usage personnel
 
 ### Carte Lovelace interactive
 
-La carte affiche la production prévue en kWh et permet de sélectionner une journée du graphique pour voir le détail météo. Elle s’appuie sur les entités déjà créées par l’intégration. Le logo s’affiche aussi dans la liste des intégrations avec Home Assistant 2026.3 ou plus récent. [Images d’intégration](https://contributors.home-assistant.io/core/integrations/brands/)
+La carte affiche la production prévue en kWh et la météo sur sept jours, avec les conditions, les températures maximales et minimales et le cumul de précipitations. Sélectionne un jour dans l’une des deux vues pour afficher le détail, dont les rafales et l’ensoleillement. La vue météo est aussi disponible sans panneaux configurés. Le logo s’affiche dans la liste des intégrations avec Home Assistant 2026.3 ou plus récent. [Images d’intégration](https://contributors.home-assistant.io/core/integrations/brands/)
 
 1. Une fois l’intégration ajoutée, ouvre **Paramètres → Tableaux de bord → Ressources** et ajoute `/meteo_solaire/meteo-solaire-card.js` comme **Module JavaScript**. Active le mode avancé de ton profil si le menu Ressources est masqué.
 2. Dans ton tableau de bord, choisis **Ajouter une carte → Manuel** puis colle cette configuration. Pour une vue dédiée pleine largeur, utilise [dashboard-lovelace.yaml](dashboard-lovelace.yaml) dans l’éditeur de configuration brute de ton tableau de bord.
